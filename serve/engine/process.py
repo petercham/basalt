@@ -426,7 +426,7 @@ class ProcessEngine:
         self.pump.start()
         with self.wlock:                                # the console's figures from now on
             try:
-                self.proc.stdin.write("STATS\n")
+                if os.environ.get("BASALT_CONSOLE_STATS", "0") == "1": self.proc.stdin.write("STATS\n")   # rev17g: STATS sent before the first request is read as its head line
                 self.proc.stdin.flush()
             except OSError:
                 pass
