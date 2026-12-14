@@ -1729,7 +1729,7 @@ private:
     void report_request(const DoneCounts& dc) override { report_expert_counts(dc); }
 
     void progress_line(const char* tag, int64_t at_pos) {
-        const double ms = std::chrono::duration<double, std::milli>(Clock::now() - r0).count();
+        const double ms = std::chrono::duration<double, std::milli>(Clock::now() - t_read).count();
         basalt::protocol::emit("%s %lld %lld %.0f %.1f\n", tag, (long long) at_pos, (long long) n, ms,
                                ms > 0.0 ? 1000.0 * (double) (at_pos - resume) / ms : 0.0);
     }
@@ -2154,7 +2154,7 @@ Flow SessionRequest::read_to(int64_t to) {
             };
             pr.live = [this, base](int k) {
                 basalt::core::progress_beat();
-                const double ms = std::chrono::duration<double, std::milli>(Clock::now() - r0).count();
+                const double ms = std::chrono::duration<double, std::milli>(Clock::now() - t_read).count();
                 if (ms - live_ms_ < 500.0 && ms >= live_ms_) return;
                 live_ms_ = ms;
                 progress_line("PL", base + k);
@@ -2202,7 +2202,7 @@ Flow SessionRequest::read_to(int64_t to) {
             };
             pr.live = [this, base](int k) {
                 basalt::core::progress_beat();
-                const double ms = std::chrono::duration<double, std::milli>(Clock::now() - r0).count();
+                const double ms = std::chrono::duration<double, std::milli>(Clock::now() - t_read).count();
                 if (ms - live_ms_ < 500.0 && ms >= live_ms_) return;
                 live_ms_ = ms;
                 progress_line("PL", base + k);

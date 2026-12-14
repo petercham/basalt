@@ -158,6 +158,10 @@ protected:
     /// A text part this short before the prompt's last token is read as decode windows (both the solo request and a batch
     /// slot, so their replies are the same): many slots' prompts then share one pass over the weights.
     static constexpr int64_t kWindowReadMax = 128;
+    /// The read segment's net start, set in restore() right after the RESUME line prints: `prompt_ms` and the
+    /// progress lines' rates time from here, so a conversation's park/restore/checkpoint-mount costs (the r0
+    /// window) stay out of the prompt tok/s figures. Zero until restore() reaches it.
+    Clock::time_point t_read{};
     double prompt_ms{};
     bool starts_with(const std::vector<int32_t>& pre, const std::vector<ImgKey>& pre_imgs);
     /// The prompt, with the ids a held conversation wrote standing for the tokens that spell the same bytes.

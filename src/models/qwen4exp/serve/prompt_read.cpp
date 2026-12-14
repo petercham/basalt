@@ -138,10 +138,18 @@ bool PromptRead::refill(std::string& e) {
 }
 
 bool Engine::begin_loan_return(PfPart& p, const std::vector<uint32_t>& hist) {
-    // Only the single-slot doorbell path is known to send a temporarily missing expert to the CPU.
+    // The doorbell path covers a batch's windows too, not only the single-slot one: while a return is in flight its
+    // experts sit in the residency table as not resident (refill's own test below reads the same table), every window
+    // whose rows the device-planned tail holds reads such an expert from its CPU copy - and each batch round asks
+    // the verifier whether its window does (`finish_loan_return(!ver.loan_cpu_misses(R))`, batch.cpp), waiting for
+    // full publication when it does not. The ranked swaps skip the reserved experts (protected_experts) and
+    // room_take pins the return's slot addresses until it lands (slots.cpp). So a batch above one starts the
+    // async return exactly when the widest window the batch planner can build (max_t, verify.hpp) still takes the
+    // CPU-miss path; otherwise the synchronous refill stands.
+    const bool batch_return_safe = o.batch <= 1 || ver.loan_cpu_misses(ver.max_t());
     LoanReturn& job = loan_return_;
     if (!loan_return_ready_ || !loan_part_complete_ || o.reproducible || o.adapt_swaps == 0 ||
-        o.batch > 1 || o.no_pool || o.diag_fixed_experts ||
+        !batch_return_safe || o.no_pool || o.diag_fixed_experts ||
         turns || !stages.empty() || peer.valid() || !xpeers.empty() || !ver.loan_cpu_misses() ||
         d_res == nullptr || p.cache != &xcache || p.own != nullptr || p.lent.empty() ||
         srcp != &src || ba_job || xq_stage != 0 || !pending.empty() || job.state.active() || job.residency_pending)

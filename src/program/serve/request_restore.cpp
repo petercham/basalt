@@ -504,6 +504,7 @@ Flow Request::restore() {
         return Flow::error;
     }
     std::printf("RESUME %lld\n", (long long) resume);   // before reading: this many prompt tokens are reused
+    t_read = Clock::now();   // the read segment starts here: prompt_ms and the progress rates keep this net window
     basalt::core::progress_at("reading the prompt, from token", read_from);
     std::fflush(stdout);
 

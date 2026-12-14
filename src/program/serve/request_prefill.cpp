@@ -101,7 +101,7 @@ Flow Request::read_prompt() {
         if (flow != Flow::proceed) return flow;
     }
     if (const Flow flow = prompt_end(); flow != Flow::proceed) return flow;
-    prompt_ms = std::chrono::duration<double, std::milli>(Clock::now() - r0).count();
+    prompt_ms = std::chrono::duration<double, std::milli>(Clock::now() - t_read).count();
     std::printf("REUSED %lld\n", (long long) resume);   // the prompt is read; the first window comes next
     std::fflush(stdout);
 
