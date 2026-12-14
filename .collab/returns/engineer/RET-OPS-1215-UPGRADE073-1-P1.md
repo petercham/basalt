@@ -37,7 +37,7 @@
 | ③-5 E2 锚 | `o.batch > 1`＝0 行；谓词 `:149`＋门内 `:152`；兜底 `begin_loan_return(rt_.pf_parts[0], hist)`＝1 行（:651） | 绿 |
 | ③-6 差异清单 | 入本回执第三节；`git diff --name-only v0.7.3..upgrade/v0.7.3`＝8 枚全落 ②-1 闭集（∩补集＝空） | 绿 |
 | ③-7 零越界 | 差集 ∩ {tests(非prefillfix)/docs/serve/include}＝空；main/tag/运行树零触碰（构建测试全在 worktree 内） | 绿 |
-| ③-8 scratch 清理 | 收口时 `git worktree remove`＋目录空（见收尾段） | 绿（收尾步） |
+| ③-8 scratch 清理 | worktree 现随 QA fresh eyes 复跑＋GPU 让位窗复跑在场＝收口时 `git worktree remove .scratch/OPS-1215-UPGRADE073-1/upgrade`＋目录归零（清理步在册·非现势） | 候收口步 |
 | ③-9 QA | 候主理排 fresh eyes 腿 | 候排 |
 
 ### 三、rebase 差异清单（逐项＝文件·冲突型·解法·保留/丢弃·理由）
