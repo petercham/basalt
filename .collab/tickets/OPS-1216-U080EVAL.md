@@ -7,6 +7,12 @@
 - 裁决出处（逐字）：皮总 2026-12-16 06:33「官方现在主干已经正式升级到 0.8.0 了？」/ 06:34「比较一下 0.7.3→0.8.0 有没有必要跟进」（主理比对后结论「值得跟但需先过构建门」）/ 06:38 拍板「立票」
 - 口径出处：本票属 GOV-1216-FORK-CHARTER §③ D4「升级另立票走 upgrade/* 补丁线先例」射程
 
+## 〇 分档声明与 HOOK 必答行（2026-12-16 修单 OPS-1216-U080EVAL-FIX 补写·读数出处＝QA-1216-U080EVAL 判词②节代记）
+
+- **档位＝标准档**。依据：改动量 ＋105 行／1 文件 ＞微档 10 行界；入线四词 T1-T4 逐条零命中（真源形态／文件域结构／席位职权／工序链本体四项均零触碰）。以上读数采信 QA-1216-U080EVAL 判词②节代记结果并在此行注明出处；施工期声明闭集 ≈核心 3~5 件（≤5 件预期），审制随动＝机检一次＋单席 QA 全量独立。
+- **HOOK 三词必答**：休眠能力激活＝**NO**（第一阶段零换件动作，三腿仅读数/纸面产出）；装载语义变化＝**第一阶段 NO**（但 E1-E3 施工期续持标准档）；射程扩至外部宿主面＝**NO**（依判词②节原文口径：三腿零装载动作，落点全在仓内 `.collab/`，D:\Strata-toolkit\** 只读引用非外扩）→ 不强制升档。
+- **预判申明**：日后换件另立 D 字头票时，装载语义变化必命中（引擎换件＋exit 78/KV floor/config check 行为变化达生产 8787 服务面）→ HOOK 命中强制 ≥标准档，微档失效；是否触全量档依该票自身声明闭集与四词读数定夺，双闸取更严。
+
 ## ① 事由
 
 官方上游已于 2026-12-15 挂出 v0.8.0。按 D4 纪律，升级不在 fork 侧自动发生，经比对评估后另立本票。比对工作已由主理完成，本票为立项固化。
@@ -14,7 +20,7 @@
 ### ①-A 采信读数（主理现读·出处指针＝OPS-1216-U080EVAL 任务书〔2026-12-16 team-lead 派发令〕·均有对象指针可复核）
 
 1. **版本坐标**：v0.8.0 tag=e55eb3f2 → commit bb70ebec（2026-12-15 挂出）；上游 main tip=983aae9f7（tag 后又 +28 笔）。本地基线 fc721dec2=v0.7.3。区间量级 598 commit / 1319 文件 / +199742 −147680。
-2. **LOOPFIX 两刀已被官方吸收**：54a12eadb（假标记重写一次·markup 持起族）与 39b6b0540（截断调用丢弃）`merge-base --is-ancestor` 均 YES @bb70ebec；且 serve/markup.py 在 v0.8.0 树内在场、frontend.py 已含 `def finish(self, capped...)`。⇒ 升 0.8.0 后该两枚本地补丁自然退役，不再维护。
+2. **LOOPFIX 两刀已被官方吸收**：54a12eadb（假标记重写一次·markup 持起族）与 39b6b0540（截断调用丢弃）`merge-base --is-ancestor` 均 YES @bb70ebec；且 serve/markup.py 在 v0.8.0 树内在场，`def finish(self, capped: bool = False)` 实际位于 serve/models/qwen4.py:121 与 serve/output_parser.py:774（serve/frontend.py 内该签名 grep 零命中——2026-12-16 修单 OPS-1216-U080EVAL-FIX 按 QA-1216-U080EVAL 判词 Y2 勘正指针，作者席现跑 git grep @bb70ebec 复核坐实行号，判定不受影响）。⇒ 升 0.8.0 后该两枚本地补丁自然退役，不再维护。
 3. **PREFILLFIX（146995ccf）官方未收**：is-ancestor NO @bb70ebec。且上游 prompt-read 面大迁移——loan_cpu_misses 现位于 src/models/qwen4exp/serve/{batch,prompt_read,solo}.cpp。**重移植工作量大，列独立工程腿（E2）**。
 4. **生产配置兼容**（现读 D:\Strata-toolkit\basalt\basalt_config.json models[0]）：kv="int8"（不沾被移除的 q4_0 旗标）、repetition-penalty=1.08 / penalty-last-n=1024 走配置键注入路线，均不在被移除旗标族内。被移除键清单（无 shim 拒启）：`--kv q4_0`（Qwen4 上）、`--kv-pool off/--no-kv-pool`、`--pool-affinity pcores`、basalt-probe/PROBE；config 侧 no-grammar/no-kv-pool 亦废。⇒ 本机配置面预判零违例。
 5. **权重包格式**：单文件 ≤480GB 保持 v2 逐字节不变、旧引擎可读——本机 Qwen4-35B-A3B-NVFP4.basalt 不受 pack-in-parts（format v3）影响，无需转包。
