@@ -45,13 +45,13 @@ uv sync --locked --group test             :: 测试面另加 test 组（safetens
 
 ## §2 腿 E2 · PREFILLFIX（146995ccf）重移植评估书 · 逐 hunk 对照表
 
-对照基准：旧侧＝146995ccf 对 fc721dec2（v0.7.3）血统的 diff（8 文件 +338/−6，其中 src 五件为移植本体）；新侧＝e55eb3f2 锚点树 `git show`/`git grep` 现读。三态口径：**仍需移植／可弃（上游等价吸收，附证据）／存疑待施工期定**。
+对照基准：旧侧＝146995ccf **自身 diff**（亲父现算＝d485c509e，即退役旧合流线的 qfn_*/QfnEngine 布局；qfn_read.cpp 在 fc721dec2/v0.7.3 树不存在，勿循 v0.7.3 基核验旧落点），8 文件 +338/−6，其中 src 五件为移植本体；fc721dec2（v0.7.3）与 e55eb3f2 为跨版本对照参考面而非本表 diff 基。另注（N-B 吸收）：补丁成品含旧合流线上下文（QfnEngine 命名、pipe_on guard 项——pipe_on 于 e55eb3f2 qwen4exp 域 grep 零在场），**不可机械 apply 于任何树**，移植须按表语义重构。新侧＝e55eb3f2 锚点树 `git show`/`git grep` 现读。三态口径：**仍需移植／可弃（上游等价吸收，附证据）／存疑待施工期定**。
 
 ### 2.1 逐 hunk 对照表
 
 | Hunk | 旧落点（146995ccf） | 语义 | 新落点 @e55eb3f2（现读指针） | 三态 | 理由/证据 |
 |---|---|---|---|---|---|
-| H1 | `src/models/qwen4exp/serve/qfn_read.cpp:138-148`·begin_loan_return：E2 loan 归还门细化——`o.batch > 1` 硬门 → 具名谓词 `batch_return_safe = o.batch <= 1 \|\| ver.loan_cpu_misses(ver.max_t())` ＋论证注释块重写 | batch>1 时窗口持 CPU 副本仍须放行异步归还启动，否则批窗等发布、同步 refill 顶替 | qfn_read.cpp **于 0.8.0 树内不存在**；函数整迁至 `src/models/qwen4exp/serve/prompt_read.cpp:141`（类名 QfnEngine→Engine，声明在 engine.hpp:232）；调用面 batch.cpp:295／solo.cpp:130／prompt_read.cpp:672 | **仍需移植** | 上游未吸收：prompt_read.cpp:142 原注释「Only the single-slot doorbell path…」逐字仍在，guard 链 `o.batch > 1 \|\|` 硬门逐字仍在；谓词依赖面完好——verify.hpp:219 `loan_cpu_misses(int segmented_rows = 0)` 签名不变、:209 `max_t()` 在场；属**纯搬位**冲突面（函数体与 v0.7.3 pre-patch 形态一致） |
+| H1 | `src/models/qwen4exp/serve/qfn_read.cpp:138-148`·begin_loan_return：E2 loan 归还门细化——`o.batch > 1` 硬门 → 具名谓词 `batch_return_safe = o.batch <= 1 \|\| ver.loan_cpu_misses(ver.max_t())` ＋论证注释块重写 | batch>1 时窗口持 CPU 副本仍须放行异步归还启动，否则批窗等发布、同步 refill 顶替 | qfn_read.cpp **于 0.8.0 树内不存在**；函数整迁至 `src/models/qwen4exp/serve/prompt_read.cpp:141`（类名 QfnEngine→Engine，声明在 engine.hpp:232）；唯一调用点 prompt_read.cpp:672；伴随 loan-return 门（`finish_loan_return`＋`loan_cpu_misses` 携参现场）batch.cpp:295（`!ver.loan_cpu_misses(R)`）／solo.cpp:130（`!ver.loan_cpu_misses()`） | **仍需移植** | 上游未吸收：prompt_read.cpp:142 原注释「Only the single-slot doorbell path…」逐字仍在，guard 链 `o.batch > 1 \|\|` 硬门逐字仍在；谓词依赖面完好——verify.hpp:219 `loan_cpu_misses(int segmented_rows = 0)` 签名不变、:209 `max_t()` 在场；属**纯搬位**冲突面（函数体与 v0.7.3 pre-patch 形态一致） |
 | H2 | `src/program/serve/request.hpp:+154` 区：新增成员 `Clock::time_point t_read{}`（+doc 注 4 行） | 读段净窗起点成员 | request.hpp 无 t_read（grep 零命中）；插入锚 `kWindowReadMax`:162 原文在场，r0 声明 :80 | **仍需移植** | 上游未吸收；锚文本未漂移，零冲突 |
 | H3 | `src/program/serve/request_prefill.cpp:98`：`prompt_ms` 分母 `r0`→`t_read` | prompt tok/s 剔除 park/restore 开销 | 同表达式现居 :104（逐字 `- r0`） | **仍需移植** | 上游未吸收；仅行移，低冲突 |
 | H4 | `src/program/serve/request_restore.cpp:503`：RESUME 打印后插 `t_read = Clock::now();` | 净窗起点落位 | 锚点形变：r0 赋值已前移至 restore() 入口（:69）；RESUME printf 改三联 `"%lld %lld %lld"`（resume/n/eff_cap）@:510；同区新增 pp_* 计时族（pp_total/pp_from/pp_reached/**pp_t0 = r0**）@:497-501，state.hpp:354 | **仍需移植（附一个联动待定项）** | 上游未吸收；但施工期须裁：`pp_t0` 是否一并改基 t_read（PP 进度面若用 pp_t0 计速则与本补丁语义重叠）。此项**不阻评估结论**，登记为换件票施工期判定项 P-1 |
